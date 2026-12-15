@@ -305,6 +305,7 @@ async function main(): Promise<void> {
   ["opt-plans", "opt-replans", "opt-cone", "opt-compare"].forEach((id) => $(id).addEventListener("change", refresh));
   checkbox("opt-chase").addEventListener("change", (e) => setChase((e.target as HTMLInputElement).checked));
   const scaleInput = $<HTMLInputElement>("opt-scale");
+  if (rocket.geometry?.kind === "upper_stage") scaleInput.value = "1";
   rocket3d.setScale(+scaleInput.value);
 
   const overview = () => {

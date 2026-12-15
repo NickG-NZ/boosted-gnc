@@ -33,6 +33,7 @@ export interface Scenario {
 }
 
 export interface Geometry {
+  kind?: "upper_stage";
   length?: number;
   diameter?: number;
   n_legs?: number;

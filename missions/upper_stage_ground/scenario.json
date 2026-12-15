@@ -1,0 +1,105 @@
+{
+  "name": "Horizontal engine-off release to flat ground",
+  "rocket": "../../vehicles/upper_stage.json",
+  "initial_state": {
+    "m0": 12400,
+    "r0": [
+      900,
+      0,
+      0
+    ],
+    "v0": [
+      -15,
+      0,
+      0
+    ],
+    "body_axis": [
+      0,
+      1,
+      0
+    ]
+  },
+  "coast": {
+    "_doc": "Start engine-off. Each guidance law predicts the coast with its own model, finds the latest feasible ignition time, then lights margin_s earlier.",
+    "max_coast_s": 60.0,
+    "scan_step_s": 1.0,
+    "resolution_s": 0.1,
+    "margin_s": 1.0
+  },
+  "environment": {
+    "g0": 9.80665,
+    "rho0": 1.225,
+    "H": 8500.0,
+    "wind": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "constraints": {
+    "glide_slope_deg": 30.0,
+    "constrain_initial_attitude": true,
+    "initial_attitude_tol_deg": 3.0,
+    "end_tilt_penalty_kg_per_deg": 200.0,
+    "end_tilt_nodes": 3,
+    "rotation_rate_penalty": 1.0
+  },
+  "gfold": {
+    "N": 40,
+    "n_scan": 25,
+    "n_golden": 20
+  },
+  "scvx": {
+    "N": 30,
+    "max_iters": 30,
+    "w_nu": 10000.0,
+    "eta0": 1.0,
+    "eta_min": 0.001,
+    "eta_max": 10.0,
+    "r0": 0.0,
+    "r1": 0.25,
+    "r2": 0.7,
+    "a": 2.0,
+    "b": 3.2,
+    "eps_nu": 1e-06,
+    "eps_x": 0.0001
+  },
+  "mpc": {
+    "_doc": "Weak running body-axis preference; upright tilt and low angular rate remain terminal objectives.",
+    "N": 30,
+    "dt0": 0.05,
+    "stop_tgo": 0.15,
+    "w_r_lat": 20.0,
+    "w_r_up": 500.0,
+    "w_v": 20.0,
+    "w_tilt": 30000.0,
+    "w_rate": 30000.0,
+    "w_gimbal_term": 1000.0,
+    "w_dr": 0.02,
+    "w_dv": 0.05,
+    "w_db": 3,
+    "w_cone": 1000000.0,
+    "w_ug": 20.0,
+    "w_dT": 1.0,
+    "huber_r": 5.0,
+    "huber_v": 5.0
+  },
+  "tracker": {
+    "omega_n": 1.0,
+    "zeta": 0.8,
+    "omega_n_lat": 0.4,
+    "zeta_lat": 0.9,
+    "lateral_fade_s": 2.0,
+    "dt": 0.01
+  },
+  "sim_cases": [
+    {
+      "name": "Upper stage · atmosphere · MPC",
+      "plan": "scvx",
+      "controller": "mpc",
+      "truth": {
+        "drag": true
+      }
+    }
+  ]
+}

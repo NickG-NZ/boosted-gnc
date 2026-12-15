@@ -43,7 +43,7 @@ export class Rocket3D {
   private readonly _cCoreHi = new THREE.Color("#ffffff");
   private readonly _dir = UP.clone();
 
-  constructor({ length = 42, diameter = 3.7, n_legs = 4, n_grid_fins = 4 }: Geometry = {}, color = "#4cc9f0") {
+  constructor({ length = 42, diameter = 3.7, n_legs = 4, n_grid_fins = 4, kind }: Geometry = {}, color = "#4cc9f0") {
     this.group.add(this.body);
     const R = diameter / 2;
     const base = 2.0; // height of nozzle exit above leg feet plane
@@ -66,40 +66,50 @@ export class Rocket3D {
     bell.position.y = -0.8;
     this.nozzle.add(bell);
     this.body.add(this.nozzle);
-    add(new THREE.CylinderGeometry(R, R, 3.0, 32), soot, base + 1.6 + 1.5);
-    // main tank
-    const tankLen = length - 3.0 - 5.0;
-    add(new THREE.CylinderGeometry(R, R, tankLen, 32), white, base + 4.6 + tankLen / 2);
-    // colored stripe
-    add(new THREE.CylinderGeometry(R + 0.02, R + 0.02, 1.2, 32), accent, base + 4.6 + tankLen * 0.7);
-    // interstage
-    const topY = base + 4.6 + tankLen;
-    add(new THREE.CylinderGeometry(R, R, 5.0, 32), dark, topY + 2.5);
+    if (kind === "upper_stage") {
+      const profile = [[R, 0], [R, 0.74], [R * 0.96, 0.81], [R * 0.78, 0.89], [R * 0.43, 0.96], [0.04, 1]]
+        .map(([radius, fraction]) => new THREE.Vector2(radius, fraction * length));
+      const steel = new THREE.MeshStandardMaterial({ color: "#bac4cf", metalness: 0.5, roughness: 0.38 });
+      add(new THREE.LatheGeometry(profile, 40, 0, Math.PI), steel);
+      add(new THREE.LatheGeometry(profile, 40, Math.PI, Math.PI), dark);
+      this.nozzle.position.y = 1.65;
+    } else {
+      add(new THREE.CylinderGeometry(R, R, 3.0, 32), soot, base + 1.6 + 1.5);
+      // main tank
+      const tankLen = length - 3.0 - 5.0;
+      add(new THREE.CylinderGeometry(R, R, tankLen, 32), white, base + 4.6 + tankLen / 2);
+      // colored stripe
+      add(new THREE.CylinderGeometry(R + 0.02, R + 0.02, 1.2, 32), accent, base + 4.6 + tankLen * 0.7);
+      // interstage
+      const topY = base + 4.6 + tankLen;
+      add(new THREE.CylinderGeometry(R, R, 5.0, 32), dark, topY + 2.5);
 
-    // grid fins
-    for (let i = 0; i < n_grid_fins; i++) {
-      const a = (i / n_grid_fins) * Math.PI * 2 + Math.PI / 4;
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 0.15), dark);
-      fin.position.set(Math.cos(a) * (R + 0.8), topY + 1.6, Math.sin(a) * (R + 0.8));
-      fin.rotation.y = -a + Math.PI / 2;
-      this.body.add(fin);
-    }
+      // grid fins
+      for (let i = 0; i < n_grid_fins; i++) {
+        const a = (i / n_grid_fins) * Math.PI * 2 + Math.PI / 4;
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 0.15), dark);
+        fin.position.set(Math.cos(a) * (R + 0.8), topY + 1.6, Math.sin(a) * (R + 0.8));
+        fin.rotation.y = -a + Math.PI / 2;
+        this.body.add(fin);
+      }
 
-    // landing legs: struts from hinge on the tank down/out to the feet plane
-    const hinge = new THREE.Vector3(0, base + 9.0, 0);
-    for (let i = 0; i < n_legs; i++) {
-      const a = (i / n_legs) * Math.PI * 2;
-      const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-      const top = hinge.clone().addScaledVector(dir, R);
-      const foot = new THREE.Vector3(0, 0, 0).addScaledVector(dir, R + 6.0);
-      const len = top.distanceTo(foot);
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, len, 0.5), dark);
-      leg.position.copy(top).add(foot).multiplyScalar(0.5);
-      leg.quaternion.setFromUnitVectors(UP, top.clone().sub(foot).normalize());
-      this.body.add(leg);
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), dark);
-      pad.position.copy(foot).setY(0.1);
-      this.body.add(pad);
+      // landing legs: struts from hinge on the tank down/out to the feet plane
+      const hinge = new THREE.Vector3(0, base + 9.0, 0);
+      for (let i = 0; i < n_legs; i++) {
+        const a = (i / n_legs) * Math.PI * 2;
+        const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+        const top = hinge.clone().addScaledVector(dir, R);
+        const foot = new THREE.Vector3(0, 0, 0).addScaledVector(dir, R + 6.0);
+        const len = top.distanceTo(foot);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, len, 0.5), dark);
+        leg.position.copy(top).add(foot).multiplyScalar(0.5);
+        leg.quaternion.setFromUnitVectors(UP, top.clone().sub(foot).normalize());
+        this.body.add(leg);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), dark);
+        pad.position.copy(foot).setY(0.1);
+        this.body.add(pad);
+      }
+
     }
 
     // exhaust plume: two additive cones (outer glow + hot core), pointing down from the nozzle

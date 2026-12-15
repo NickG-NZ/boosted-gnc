@@ -1,0 +1,30 @@
+{
+  "name": "Illustrative upper stage (ground landing)",
+  "m_dry": 11000,
+  "isp": 282.0,
+  "T_max": 422500,
+  "thr_min": 0.4,
+  "thr_max": 0.9,
+  "thr_min_plan": 0.45,
+  "theta_max_deg": 20.0,
+  "S_ref": 32,
+  "C_D": 1.0,
+  "kappa": 1.0,
+  "attitude": {
+    "_doc": "Thrust vector control: nozzle gimbal torques the body (pitch/yaw). Inertia/CG arm held constant.",
+    "gimbal_max_deg": 12.0,
+    "gimbal_rate_deg_s": 30.0,
+    "inertia": 2000000.0,
+    "arm": 14.0,
+    "body_rate_max_deg_s": 12.0,
+    "k_theta": 3.0,
+    "k_omega": 5.0,
+    "fin_alpha_max_deg_s2": 0.0,
+    "brake_frac": 0.5
+  },
+  "geometry": {
+    "kind": "upper_stage",
+    "length": 52,
+    "diameter": 9
+  }
+}

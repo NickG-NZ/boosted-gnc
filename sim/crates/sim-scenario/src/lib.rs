@@ -10,6 +10,8 @@ use sim_core::Vec3;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
+    #[error("{0}: initial_state.body_axis must be a finite nonzero vector")]
+    InvalidBodyAxis(PathBuf),
     #[error("reading {0}: {1}")]
     Io(PathBuf, std::io::Error),
     #[error("parsing {0}: {1}")]
@@ -511,6 +513,7 @@ struct RawScenario {
 
 #[derive(Deserialize)]
 struct RawInitial {
+    body_axis: Option<[f64; 3]>,
     m0: f64,
     r0: [f64; 3],
     v0: [f64; 3],
@@ -547,6 +550,10 @@ impl Scenario {
         };
         let scvx = with_defaults::<ScvxCfg>(raw.scvx).map_err(|e| ConfigError::Parse(path.into(), e))?;
         let name = raw.name.unwrap_or_else(|| path.file_stem().unwrap_or_default().to_string_lossy().into_owned());
+        let att0 = raw.initial_state.body_axis.map(Vec3::from);
+        if att0.is_some_and(|b| !b.norm().is_finite() || b.norm() < 1e-9) {
+            return Err(ConfigError::InvalidBodyAxis(path.into()));
+        }
         Ok(Self {
             name,
             path: path.to_path_buf(),
@@ -562,7 +569,7 @@ impl Scenario {
             mpc: raw.mpc,
             coast: raw.coast,
             sim_cases: raw.sim_cases,
-            att0: None,
+            att0: att0.map(|b| b.normalize()),
         })
     }
 
